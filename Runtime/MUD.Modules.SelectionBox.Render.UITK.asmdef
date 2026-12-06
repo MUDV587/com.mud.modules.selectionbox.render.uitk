@@ -1,0 +1,14 @@
+{
+  "name": "MUD.Modules.SelectionBox.Render.UITK",
+  "rootNamespace": "MUD.Modules.SelectionBox.Render.UITK",
+  "references": ["MUD.Modules.SelectionBox.Core"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
