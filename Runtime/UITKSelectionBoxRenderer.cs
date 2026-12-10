@@ -20,16 +20,19 @@ namespace MUD.Modules.SelectionBox.Render.UITK
             SelectionBoxFeature.Screen | SelectionBoxFeature.WorldXZ |
             SelectionBoxFeature.Fill | SelectionBoxFeature.Stroke | SelectionBoxFeature.CornerRadius;
 
-        private VisualElement _root;
         private VisualElement _box;
         private SelectionBoxSnapshot _snapshot;
         private bool _visible;
 
-        public bool IsSupported => _box != null;
+        public bool IsSupported => true;
         public bool IsVisible => _visible;
         public bool Supports(SelectionBoxFeature feature) => (Features & feature) == feature;
 
-        private void Awake() { EnsureElement(); ApplyVisibility(); }
+        private void OnEnable()
+        {
+            _box = uiDocument.rootVisualElement.Q<VisualElement>(elementName);
+            ApplyVisibility();
+        }
 
         public void ConfigureScreenOverlay(Canvas canvas) { /* UITK uses UIDocument/PanelSettings; Canvas not required. */ }
 
@@ -40,7 +43,6 @@ namespace MUD.Modules.SelectionBox.Render.UITK
         {
             _snapshot = snapshot;
             _visible = snapshot.IsVisible;
-            EnsureElement();
             ApplyVisibility();
             if (!_visible) return;
             ApplyRect();
@@ -53,47 +55,16 @@ namespace MUD.Modules.SelectionBox.Render.UITK
             if (this != null) Destroy(gameObject);
         }
 
-        private void EnsureElement()
-        {
-            if (_box != null) return;
-            if (uiDocument == null) uiDocument = GetComponent<UIDocument>();
-            if (uiDocument == null)
-            {
-                uiDocument = gameObject.AddComponent<UIDocument>();
-                var ps = ScriptableObject.CreateInstance<PanelSettings>();
-                ps.name = "SelectionBoxUITKPanel";
-                ps.hideFlags = HideFlags.HideAndDontSave;
-                uiDocument.panelSettings = ps;
-            }
-            _root = uiDocument.rootVisualElement;
-            if (_root == null) return;
-
-            _box = _root.Q<VisualElement>(elementName);
-            if (_box == null)
-            {
-                _box = new VisualElement { name = elementName };
-                _box.style.position = Position.Absolute;
-                _box.pickingMode = PickingMode.Ignore;
-                _root.Add(_box);
-            }
-        }
-
-        private void ApplyVisibility()
-        {
-            if (_box != null) _box.style.display = _visible ? DisplayStyle.Flex : DisplayStyle.None;
-        }
+        private void ApplyVisibility() => _box.style.display = _visible ? DisplayStyle.Flex : DisplayStyle.None;
 
         private void ApplyRect()
         {
-            if (_box == null) return;
             var panel = _box.panel;
-            if (panel == null) return;
 
             Rect screenRect = _snapshot.Rect.Rect;
             if (_snapshot.Rect.Space == SelectionBoxSpace.WorldXZ)
             {
-                var cam = worldCamera != null ? worldCamera : Camera.main;
-                if (cam == null) return;
+                var cam = worldCamera;
                 var r = screenRect;
                 Vector3 c0 = cam.WorldToScreenPoint(new Vector3(r.xMin, worldY, r.yMin));
                 Vector3 c1 = cam.WorldToScreenPoint(new Vector3(r.xMax, worldY, r.yMax));
@@ -113,7 +84,6 @@ namespace MUD.Modules.SelectionBox.Render.UITK
 
         private void ApplyStyle()
         {
-            if (_box == null) return;
             var style = _snapshot.Style;
             float opacity = SelectionBoxRenderMath.ResolveOpacity(style);
 
